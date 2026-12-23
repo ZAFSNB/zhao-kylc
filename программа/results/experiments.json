@@ -1,0 +1,190 @@
+{
+  "determinism": {
+    "runs": 100,
+    "all_identical": true,
+    "counter": 5
+  },
+  "gas_boundary": {
+    "rows": [
+      {
+        "gas_limit": 1,
+        "success": false,
+        "gas_used": 5
+      },
+      {
+        "gas_limit": 2,
+        "success": false,
+        "gas_used": 5
+      },
+      {
+        "gas_limit": 3,
+        "success": false,
+        "gas_used": 5
+      },
+      {
+        "gas_limit": 4,
+        "success": false,
+        "gas_used": 5
+      },
+      {
+        "gas_limit": 5,
+        "success": false,
+        "gas_used": 7
+      },
+      {
+        "gas_limit": 6,
+        "success": false,
+        "gas_used": 7
+      },
+      {
+        "gas_limit": 7,
+        "success": false,
+        "gas_used": 9
+      },
+      {
+        "gas_limit": 8,
+        "success": false,
+        "gas_used": 9
+      },
+      {
+        "gas_limit": 9,
+        "success": false,
+        "gas_used": 10
+      },
+      {
+        "gas_limit": 10,
+        "success": false,
+        "gas_used": 20
+      },
+      {
+        "gas_limit": 11,
+        "success": false,
+        "gas_used": 20
+      },
+      {
+        "gas_limit": 12,
+        "success": false,
+        "gas_used": 20
+      },
+      {
+        "gas_limit": 13,
+        "success": false,
+        "gas_used": 20
+      },
+      {
+        "gas_limit": 14,
+        "success": false,
+        "gas_used": 20
+      },
+      {
+        "gas_limit": 15,
+        "success": false,
+        "gas_used": 20
+      },
+      {
+        "gas_limit": 16,
+        "success": false,
+        "gas_used": 20
+      },
+      {
+        "gas_limit": 17,
+        "success": false,
+        "gas_used": 20
+      },
+      {
+        "gas_limit": 18,
+        "success": false,
+        "gas_used": 20
+      },
+      {
+        "gas_limit": 19,
+        "success": false,
+        "gas_used": 20
+      },
+      {
+        "gas_limit": 20,
+        "success": false,
+        "gas_used": 23
+      },
+      {
+        "gas_limit": 21,
+        "success": false,
+        "gas_used": 23
+      },
+      {
+        "gas_limit": 22,
+        "success": false,
+        "gas_used": 23
+      },
+      {
+        "gas_limit": 23,
+        "success": true,
+        "gas_used": 23
+      },
+      {
+        "gas_limit": 24,
+        "success": true,
+        "gas_used": 23
+      },
+      {
+        "gas_limit": 25,
+        "success": true,
+        "gas_used": 23
+      },
+      {
+        "gas_limit": 26,
+        "success": true,
+        "gas_used": 23
+      },
+      {
+        "gas_limit": 27,
+        "success": true,
+        "gas_used": 23
+      },
+      {
+        "gas_limit": 28,
+        "success": true,
+        "gas_used": 23
+      },
+      {
+        "gas_limit": 29,
+        "success": true,
+        "gas_used": 23
+      },
+      {
+        "gas_limit": 30,
+        "success": true,
+        "gas_used": 23
+      }
+    ],
+    "min_success_gas_limit": 23
+  },
+  "gas_comparison": {
+    "counter_call_gas": 23,
+    "transfer_call_gas": 22,
+    "bob_balance_after_transfer": 10,
+    "counter_value": 5
+  },
+  "tamper_detection": {
+    "receipt_gas_changed": {
+      "before": true,
+      "after": false,
+      "detected": true
+    },
+    "hash_field_changed": {
+      "before": true,
+      "after": false,
+      "detected": true
+    },
+    "prev_hash_changed": {
+      "before": true,
+      "after": false,
+      "detected": true
+    },
+    "index_changed": {
+      "before": true,
+      "after": false,
+      "detected": true
+    }
+  }
+}

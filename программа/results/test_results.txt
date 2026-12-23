@@ -1,0 +1,23 @@
+Test environment: Python 3.13.5, standard-library unittest
+Execution date: 2026-12-02
+
+test_account_transfer_and_nonce (test_platform.PlatformAcceptanceTests.test_account_transfer_and_nonce) ... ok
+test_chain_integrity_and_tampering (test_platform.PlatformAcceptanceTests.test_chain_integrity_and_tampering) ... ok
+test_combined_transfer_balances (test_platform.PlatformAcceptanceTests.test_combined_transfer_balances) ... ok
+test_deterministic_execution (test_platform.PlatformAcceptanceTests.test_deterministic_execution) ... ok
+test_duplicate_contract_account_rejected (test_platform.PlatformAcceptanceTests.test_duplicate_contract_account_rejected) ... ok
+test_event_query (test_platform.PlatformAcceptanceTests.test_event_query) ... ok
+test_failed_contract_is_atomic (test_platform.PlatformAcceptanceTests.test_failed_contract_is_atomic) ... ok
+test_insufficient_balance_rejected (test_platform.PlatformAcceptanceTests.test_insufficient_balance_rejected) ... ok
+test_invalid_nonce_rejected (test_platform.PlatformAcceptanceTests.test_invalid_nonce_rejected) ... ok
+test_invalid_signature_rejected (test_platform.PlatformAcceptanceTests.test_invalid_signature_rejected) ... ok
+test_negative_and_duplicate_account_rejected (test_platform.PlatformAcceptanceTests.test_negative_and_duplicate_account_rejected) ... ok
+test_out_of_gas_rolls_back (test_platform.PlatformAcceptanceTests.test_out_of_gas_rolls_back) ... ok
+test_save_and_load_restores_demo_keys (test_platform.PlatformAcceptanceTests.test_save_and_load_restores_demo_keys) ... ok
+test_state_rollback (test_platform.PlatformAcceptanceTests.test_state_rollback) ... ok
+test_unsupported_opcode_rejected_at_deploy (test_platform.PlatformAcceptanceTests.test_unsupported_opcode_rejected_at_deploy) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.007s
+
+OK

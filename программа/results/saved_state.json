@@ -1,0 +1,166 @@
+{
+  "state": {
+    "account:76dda24b824d25b61ac8f90bc7dd651a852237f2": {
+      "balance": 935,
+      "nonce": 4,
+      "kind": "user"
+    },
+    "account:d98b8e2bf405d68ac79e49a0f7ac4c4ef580bfa7": {
+      "balance": 110,
+      "nonce": 0,
+      "kind": "user"
+    },
+    "account:f39702a9fa7acd0acc1667c5740d12cfff1824cf": {
+      "balance": 15,
+      "nonce": 0,
+      "kind": "contract"
+    },
+    "code:f39702a9fa7acd0acc1667c5740d12cfff1824cf": [
+      {
+        "op": "SLOAD",
+        "arg": "count"
+      },
+      {
+        "op": "LOAD_ARG",
+        "arg": "delta"
+      },
+      {
+        "op": "ADD"
+      },
+      {
+        "op": "DUP"
+      },
+      {
+        "op": "SSTORE",
+        "arg": "count"
+      },
+      {
+        "op": "EMIT",
+        "arg": "CounterChanged"
+      },
+      {
+        "op": "STOP"
+      }
+    ],
+    "storage:f39702a9fa7acd0acc1667c5740d12cfff1824cf:count": 5,
+    "account:36154eba1ce0b00cff9dd041094906d49b940ff0": {
+      "balance": 40,
+      "nonce": 0,
+      "kind": "contract"
+    },
+    "code:36154eba1ce0b00cff9dd041094906d49b940ff0": [
+      {
+        "op": "LOAD_ARG",
+        "arg": "recipient"
+      },
+      {
+        "op": "LOAD_ARG",
+        "arg": "amount"
+      },
+      {
+        "op": "TRANSFER"
+      },
+      {
+        "op": "EMIT",
+        "arg": "Transferred"
+      },
+      {
+        "op": "STOP"
+      }
+    ]
+  },
+  "events": [
+    {
+      "tx_id": "0106d39fc188ff523bd71ae9b5ce32dd21cc79f5ef154ad7abea4d90424a99f3",
+      "contract": "f39702a9fa7acd0acc1667c5740d12cfff1824cf",
+      "name": "CounterChanged",
+      "value": 5
+    },
+    {
+      "tx_id": "3cdb2b655db9ce126fcae8b982d0062c64b5bc41918776c962857ebc20a7cc60",
+      "contract": "36154eba1ce0b00cff9dd041094906d49b940ff0",
+      "name": "Transferred",
+      "value": 10
+    }
+  ],
+  "chain": [
+    {
+      "index": 0,
+      "previous_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "receipts": [],
+      "hash": "1dd5035d3f66938cc7a681f69af70325a1d1dc9efc0f002ea3d0816fe601eab0"
+    },
+    {
+      "index": 1,
+      "previous_hash": "1dd5035d3f66938cc7a681f69af70325a1d1dc9efc0f002ea3d0816fe601eab0",
+      "receipts": [
+        {
+          "tx_id": "5a3aea68afcc5aebeb02fa3acbcf4c0905b5d642ed43910937652ea011c9e315",
+          "status": "success",
+          "gas_used": 20,
+          "contract_address": "f39702a9fa7acd0acc1667c5740d12cfff1824cf",
+          "state_changes": {},
+          "error": null
+        }
+      ],
+      "hash": "d3a67462c8084e4762f93e7a7bfff7eab8b8ba579951d498d50b7fc878567868"
+    },
+    {
+      "index": 2,
+      "previous_hash": "d3a67462c8084e4762f93e7a7bfff7eab8b8ba579951d498d50b7fc878567868",
+      "receipts": [
+        {
+          "tx_id": "0106d39fc188ff523bd71ae9b5ce32dd21cc79f5ef154ad7abea4d90424a99f3",
+          "status": "success",
+          "gas_used": 23,
+          "contract_address": "f39702a9fa7acd0acc1667c5740d12cfff1824cf",
+          "state_changes": {
+            "storage:f39702a9fa7acd0acc1667c5740d12cfff1824cf:count": 5
+          },
+          "error": null
+        }
+      ],
+      "hash": "e9e9beb68bb94fa0b956f755e5f60d74a85339916d2601cfdf916cfc5385e4e0"
+    },
+    {
+      "index": 3,
+      "previous_hash": "e9e9beb68bb94fa0b956f755e5f60d74a85339916d2601cfdf916cfc5385e4e0",
+      "receipts": [
+        {
+          "tx_id": "e2aa3dda712a1828a468b53d55a18f67767c538abd6386dd22340d694d3e7bdc",
+          "status": "success",
+          "gas_used": 20,
+          "contract_address": "36154eba1ce0b00cff9dd041094906d49b940ff0",
+          "state_changes": {},
+          "error": null
+        }
+      ],
+      "hash": "c128cceef6819a55433be0a007ae6466fe2f97e9a948fadb568503b28b6e94a1"
+    },
+    {
+      "index": 4,
+      "previous_hash": "c128cceef6819a55433be0a007ae6466fe2f97e9a948fadb568503b28b6e94a1",
+      "receipts": [
+        {
+          "tx_id": "3cdb2b655db9ce126fcae8b982d0062c64b5bc41918776c962857ebc20a7cc60",
+          "status": "success",
+          "gas_used": 22,
+          "contract_address": "36154eba1ce0b00cff9dd041094906d49b940ff0",
+          "state_changes": {},
+          "error": null
+        }
+      ],
+      "hash": "1f23ea870e8abd8888991c6ce7f3ac4d38551a7bef77bef5dbbe9bb6ade58e5b"
+    }
+  ],
+  "secrets": {
+    "76dda24b824d25b61ac8f90bc7dd651a852237f2": "051e2e8cfee3f7a6dd5bd533cc7c6f8e2a0a830de2b1ddef0c87e79e83bf29f0",
+    "d98b8e2bf405d68ac79e49a0f7ac4c4ef580bfa7": "94fc63abd67a8d331f40be421213ad3422e9017dc2c0c15b3a98bfe02fabbbee"
+  },
+  "labels": {
+    "76dda24b824d25b61ac8f90bc7dd651a852237f2": "alice",
+    "d98b8e2bf405d68ac79e49a0f7ac4c4ef580bfa7": "bob",
+    "f39702a9fa7acd0acc1667c5740d12cfff1824cf": "counter",
+    "36154eba1ce0b00cff9dd041094906d49b940ff0": "transfer"
+  }
+}

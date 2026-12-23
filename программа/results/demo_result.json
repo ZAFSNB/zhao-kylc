@@ -1,0 +1,39 @@
+{
+  "addresses": {
+    "alice": "76dda24b824d25b61ac8f90bc7dd651a852237f2",
+    "bob": "d98b8e2bf405d68ac79e49a0f7ac4c4ef580bfa7",
+    "call_gas": "23",
+    "contract": "f39702a9fa7acd0acc1667c5740d12cfff1824cf",
+    "deploy_gas": "20"
+  },
+  "alice_balance": 985,
+  "alice_nonce_after_rollback": 2,
+  "chain_blocks": 3,
+  "chain_valid": true,
+  "chain_valid_after_tampering": false,
+  "combined_balances": {
+    "alice": 935,
+    "bob": 110,
+    "counter": 15,
+    "transfer": 40
+  },
+  "counter": 5,
+  "events": [
+    {
+      "contract": "f39702a9fa7acd0acc1667c5740d12cfff1824cf",
+      "name": "CounterChanged",
+      "tx_id": "0106d39fc188ff523bd71ae9b5ce32dd21cc79f5ef154ad7abea4d90424a99f3",
+      "value": 5
+    }
+  ],
+  "failed_transaction": {
+    "contract_address": null,
+    "error": "Out of gas",
+    "gas_used": 20,
+    "state_changes": {},
+    "status": "failed",
+    "tx_id": "43c4a48b94798a4916129db1f5688874b1a30b8803b173c1d32f48798653d35b"
+  },
+  "independent_runs_identical": true,
+  "repeat_counter": 5
+}

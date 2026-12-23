@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="title">Учебный прототип платформы смарт-контрактов</title>
+  <style>
+    :root {
+      --ink: #1c1c1a;
+      --muted: #5c5a54;
+      --line: #d9d4c8;
+      --paper: #f7f4ee;
+      --card: #fffcf7;
+      --accent: #1f4e79;
+      --ok: #1f6b4a;
+      --bad: #9b2c2c;
+      --soft: #ece7dc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.45 "Segoe UI", "PT Sans", "Noto Sans", sans-serif;
+    }
+    header {
+      padding: 22px 28px 16px;
+      border-bottom: 1px solid var(--line);
+      background: var(--card);
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+    header h1 {
+      margin: 0 0 6px;
+      font: 600 22px/1.3 "PT Serif", "Times New Roman", "Noto Serif", serif;
+    }
+    header p, .hint { margin: 0; color: var(--muted); font-size: 14px; }
+    .components {
+      list-style: none;
+      margin: 10px 0 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .components li {
+      margin: 0;
+      padding: 2px 9px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      font-size: 12px;
+      color: var(--ink);
+    }
+    .lang {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .lang button {
+      background: #fff;
+      color: var(--accent);
+      border: 1px solid var(--line);
+      min-width: 88px;
+    }
+    .lang button.on {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    main {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      padding: 16px 28px 32px;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+    @media (max-width: 900px) { main { grid-template-columns: 1fr; padding: 16px; } }
+    section {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 16px 18px 18px;
+    }
+    section.wide { grid-column: 1 / -1; }
+    h2 {
+      margin: 0 0 12px;
+      font: 600 16px/1.3 "PT Serif", "Times New Roman", "Noto Serif", serif;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin-bottom: 8px; }
+    [hidden] { display: none !important; }
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+    input, select, button, textarea {
+      font: inherit;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 7px 9px;
+      background: #fff;
+    }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      cursor: pointer;
+    }
+    button.secondary { background: #fff; color: var(--accent); }
+    button.danger { background: var(--bad); border-color: var(--bad); }
+    button:disabled { opacity: 0.6; cursor: default; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--soft); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    .mono { font-family: "Cascadia Mono", "Consolas", "Noto Sans Mono", monospace; font-size: 12px; word-break: break-all; }
+    .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; }
+    .ok { background: #e4f4ec; color: var(--ok); }
+    .bad { background: #f8e6e6; color: var(--bad); }
+    .banner { padding: 10px 12px; border-radius: 8px; background: var(--soft); margin-bottom: 12px; font-size: 14px; }
+    .banner.error { background: #f8e6e6; color: var(--bad); }
+    .banner.success { background: #e4f4ec; color: var(--ok); }
+    .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 13px; }
+    .block { border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin-bottom: 8px; background: #fff; }
+    .demo-label { font-size: 12px; color: var(--muted); align-self: center; white-space: nowrap; }
+    h3 { margin: 12px 0 6px; font: 600 14px/1.3 "PT Serif", "Times New Roman", "Noto Serif", serif; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1 data-i18n="title">Учебный прототип платформы смарт-контрактов</h1>
+      <p data-i18n="subtitle">Локальный учебный прототип: браузер обращается к тому же движку Python.</p>
+      <ul class="components" aria-label="Platform components">
+        <li data-i18n="compAccount">Учётные записи AccountManager</li>
+        <li data-i18n="compState">Состояние StateStore</li>
+        <li data-i18n="compEngine">Движок исполнения ExecutionEngine</li>
+        <li data-i18n="compProcessor">Обработка транзакций TransactionProcessor</li>
+        <li data-i18n="compLedger">Реестр Ledger</li>
+        <li data-i18n="compEvents">События EventLog</li>
+      </ul>
+    </div>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" id="btnZh">中文</button>
+      <button type="button" id="btnRu" class="on">Русский</button>
+    </div>
+  </header>
+  <main>
+    <section>
+      <h2 data-i18n="accountsTitle">Учётные записи</h2>
+      <div class="row">
+        <label><span data-i18n="name">Имя</span> <input id="newId" value="carol" placeholder="public_id"></label>
+        <label><span data-i18n="balance">Баланс</span> <input id="newBal" type="number" value="50" min="0"></label>
+        <button id="btnCreate" type="button" data-i18n="create">Создать</button>
+      </div>
+      <div class="row">
+        <button class="secondary" id="btnCombined" type="button" data-i18n="scenario">Учебный сценарий 935 / 110 / 15 / 40</button>
+        <button class="secondary" id="btnReset" type="button" data-i18n="reset">Сброс</button>
+        <button class="secondary" id="btnSave" type="button" data-i18n="saveState">Сохранить состояние</button>
+        <button class="secondary" id="btnLoad" type="button" data-i18n="loadState">Загрузить состояние</button>
+      </div>
+      <div id="accounts"></div>
+    </section>
+
+    <section>
+      <h2 data-i18n="txTitle">Транзакции</h2>
+      <div class="row">
+        <label><span data-i18n="sender">Отправитель</span> <select id="deploySender"></select></label>
+        <label><span data-i18n="contract">Контракт</span>
+          <select id="deployType">
+            <option value="counter" data-i18n="optCounter">Счётчик (counter)</option>
+            <option value="transfer" data-i18n="optTransfer">Перевод (transfer)</option>
+          </select>
+        </label>
+        <label>Value <input id="deployValue" type="number" value="10" min="0"></label>
+        <label>Gas <input id="deployGas" type="number" value="100" min="0"></label>
+        <button id="btnDeploy" type="button" data-i18n="deploy">Разместить</button>
+      </div>
+      <div class="row">
+        <label><span data-i18n="sender">Отправитель</span> <select id="callSender"></select></label>
+        <label><span data-i18n="toContract">К контракту</span> <select id="callTo"></select></label>
+        <label>Value <input id="callValue" type="number" value="0" min="0"></label>
+        <label>Gas <input id="callGas" type="number" value="100" min="0"></label>
+      </div>
+      <div class="row" id="counterArgs">
+        <label>delta <input id="delta" type="number" value="5"></label>
+      </div>
+      <div class="row" id="transferArgs" hidden>
+        <label><span data-i18n="recipient">Получатель</span> <select id="recipient"></select></label>
+        <label>amount <input id="amount" type="number" value="10" min="0"></label>
+      </div>
+      <div class="row">
+        <button id="btnCall" type="button" data-i18n="call">Вызвать</button>
+        <button class="danger" id="btnRollback" type="button" data-i18n="rollback">Демонстрация отката (нехватка газа)</button>
+      </div>
+      <div class="row">
+        <button class="secondary" id="btnDeterminism" type="button" data-i18n="determinism">Демонстрация детерминированности</button>
+        <button class="secondary" id="btnTamper" type="button" data-i18n="tamper">Демонстрация обнаружения подмены</button>
+        <button class="secondary" id="btnRestore" type="button" data-i18n="restoreChain" hidden>Восстановить цепочку</button>
+      </div>
+      <div class="row">
+        <span class="demo-label" data-i18n="rejectHint">Отказ в проверке транзакции</span>
+        <button class="secondary" id="btnRejectSig" type="button" data-i18n="rejectSig">Неверная подпись</button>
+        <button class="secondary" id="btnRejectNonce" type="button" data-i18n="rejectNonce">Неверный nonce</button>
+        <button class="secondary" id="btnRejectBalance" type="button" data-i18n="rejectBalance">Недостаток средств</button>
+      </div>
+      <div id="receipt"></div>
+    </section>
+
+    <section>
+      <h2 data-i18n="contractsTitle">Контракты и события</h2>
+      <div id="contracts"></div>
+      <h3 data-i18n="events">События</h3>
+      <div class="row">
+        <label><span data-i18n="eventName">Имя события</span>
+          <select id="eventName">
+            <option value="" data-i18n="allEvents">Все события</option>
+          </select>
+        </label>
+        <label><span data-i18n="eventContract">Контракт</span>
+          <select id="eventContract">
+            <option value="" data-i18n="allContracts">Все контракты</option>
+          </select>
+        </label>
+        <button class="secondary" id="btnFilterEvents" type="button" data-i18n="applyFilter">Отфильтровать</button>
+        <button class="secondary" id="btnClearEvents" type="button" data-i18n="showAllEvents">Показать все</button>
+      </div>
+      <div id="events"></div>
+    </section>
+
+    <section>
+      <h2 data-i18n="chainTitle">Цепочка блоков</h2>
+      <p class="hint" id="chainStatus"></p>
+      <div id="chain"></div>
+    </section>
+
+    <section class="wide">
+      <h2 data-i18n="opcodesTitle">Стоимость опкодов, газ</h2>
+      <div id="opcodes"></div>
+    </section>
+  </main>
+  <script>
+    const I18N = {
+      ru: {
+        title: "Учебный прототип платформы смарт-контрактов",
+        subtitle: "Локальный учебный прототип: браузер обращается к тому же движку Python.",
+        compAccount: "Учётные записи AccountManager",
+        compState: "Состояние StateStore",
+        compEngine: "Движок исполнения ExecutionEngine",
+        compProcessor: "Обработка транзакций TransactionProcessor",
+        compLedger: "Реестр Ledger",
+        compEvents: "События EventLog",
+        accountsTitle: "Учётные записи",
+        name: "Имя",
+        balance: "Баланс",
+        create: "Создать",
+        scenario: "Учебный сценарий 935 / 110 / 15 / 40",
+        reset: "Сброс",
+        txTitle: "Транзакции",
+        sender: "Отправитель",
+        contract: "Контракт",
+        optCounter: "Счётчик (counter)",
+        optTransfer: "Перевод (transfer)",
+        deploy: "Разместить",
+        toContract: "К контракту",
+        recipient: "Получатель",
+        call: "Вызвать",
+        rollback: "Демонстрация отката (нехватка газа)",
+        determinism: "Демонстрация детерминированности",
+        tamper: "Демонстрация обнаружения подмены",
+        restoreChain: "Восстановить цепочку",
+        saveState: "Сохранить состояние",
+        loadState: "Загрузить состояние",
+        rejectHint: "Отказ в проверке транзакции",
+        rejectSig: "Неверная подпись",
+        rejectNonce: "Неверный nonce",
+        rejectBalance: "Недостаток средств",
+        contractsTitle: "Контракты и события",
+        chainTitle: "Цепочка блоков",
+        opcodesTitle: "Стоимость опкодов, газ",
+        colName: "Имя",
+        colType: "Тип",
+        colBalance: "Баланс",
+        colNonce: "nonce",
+        colAddress: "Адрес",
+        noContracts: "Контракты ещё не размещены.",
+        storage: "Хранилище",
+        emptyStorage: "пусто",
+        events: "События",
+        noEvents: "Журнал пуст.",
+        colValue: "Значение",
+        colContract: "Контракт",
+        chainOk: "цепочка целостна",
+        chainBad: "цепочка нарушена",
+        chainHintOk: "хеш-связь без доказательства работы",
+        block: "Блок",
+        receipts: "квитанций",
+        opcode: "Опкод",
+        gas: "Газ",
+        lastTx: "Последняя транзакция",
+        rollbackOk: "Откат: состояние не изменилось",
+        rollbackBad: "Откат: состояние изменилось (ошибка демонстрации)",
+        before: "До",
+        after: "После",
+        aliceBalance: "баланс Alice",
+        nonce: "nonce",
+        counter: "счётчик",
+        eventCount: "событий",
+        contractLabel: "контракт",
+        user: "user",
+        kindContract: "contract",
+        sigOk: "подпись HMAC-SHA256 проверена",
+        sigBad: "подпись HMAC-SHA256 не прошла проверку",
+        determinismOk: "Детерминированность: два независимых запуска дали одинаковый результат. Живой реестр не изменён.",
+        determinismBad: "Детерминированность: результаты запусков различаются.",
+        run1: "Запуск 1",
+        run2: "Запуск 2",
+        blocks: "блоков",
+        liveUnchanged: "живой реестр не изменён",
+        liveChanged: "живой реестр изменился (ошибка демонстрации)",
+        tamperOk: "Обнаружение подмены: после изменения записанного блока verify_chain() вернул ложь.",
+        tamperFail: "Обнаружение подмены не сработало (ошибка демонстрации).",
+        tamperRestored: "Цепочка восстановлена, verify_chain() снова истинен.",
+        originalValue: "исходное значение",
+        tamperedValue: "изменённое значение",
+        eventName: "Имя события",
+        eventContract: "Контракт",
+        allEvents: "Все события",
+        allContracts: "Все контракты",
+        applyFilter: "Отфильтровать",
+        showAllEvents: "Показать все",
+        noMatchingEvents: "Нет событий, соответствующих фильтру.",
+        filterCount: "показано",
+        ofTotal: "из",
+        savedOk: "Состояние сохранено в results/saved_state.json.",
+        loadedOk: "Состояние загружено из results/saved_state.json.",
+        rejectOk: "Транзакция отклонена на этапе проверки. Состояние реестра, nonce и журнал событий не изменились.",
+        rejectFail: "Демонстрация отказа не сработала (ошибка демонстрации).",
+        rejectKindSignature: "причина: неверная подпись",
+        rejectKindNonce: "причина: неверный nonce",
+        rejectKindBalance: "причина: недостаточно средств",
+        preparedNote: "Для демонстрации подготовлен минимальный сценарий."
+      },
+      zh: {
+        title: "智能合约平台教学原型",
+        subtitle: "本地教学原型，浏览器调用同一套 Python 引擎。",
+        compAccount: "账户 AccountManager",
+        compState: "状态 StateStore",
+        compEngine: "执行引擎 ExecutionEngine",
+        compProcessor: "交易处理 TransactionProcessor",
+        compLedger: "账本 Ledger",
+        compEvents: "事件 EventLog",
+        accountsTitle: "账户",
+        name: "名称",
+        balance: "余额",
+        create: "创建",
+        scenario: "教学情景 935 / 110 / 15 / 40",
+        reset: "重置",
+        txTitle: "交易",
+        sender: "发送方",
+        contract: "合约",
+        optCounter: "计数器 (counter)",
+        optTransfer: "转账 (transfer)",
+        deploy: "部署",
+        toContract: "调用合约",
+        recipient: "接收方",
+        call: "调用",
+        rollback: "演示回滚（燃料不足）",
+        determinism: "演示确定性",
+        tamper: "演示篡改检测",
+        restoreChain: "恢复链条",
+        saveState: "保存状态",
+        loadState: "载入状态",
+        rejectHint: "演示交易校验失败",
+        rejectSig: "错误签名",
+        rejectNonce: "错误 nonce",
+        rejectBalance: "余额不足",
+        contractsTitle: "合约与事件",
+        chainTitle: "区块哈希链",
+        opcodesTitle: "操作码与燃料消耗",
+        colName: "名称",
+        colType: "类型",
+        colBalance: "余额",
+        colNonce: "nonce",
+        colAddress: "地址",
+        noContracts: "尚未部署合约。",
+        storage: "存储",
+        emptyStorage: "空",
+        events: "事件",
+        noEvents: "事件日志为空。",
+        colValue: "值",
+        colContract: "合约",
+        chainOk: "链完整",
+        chainBad: "链已损坏",
+        chainHintOk: "哈希链接，无工作量证明",
+        block: "区块",
+        receipts: "回执数",
+        opcode: "操作码",
+        gas: "燃料",
+        lastTx: "最近一笔交易",
+        rollbackOk: "回滚：状态未改变",
+        rollbackBad: "回滚：状态已改变（演示出错）",
+        before: "回滚前",
+        after: "回滚后",
+        aliceBalance: "Alice 余额",
+        nonce: "nonce",
+        counter: "计数器",
+        eventCount: "事件数",
+        contractLabel: "合约",
+        user: "user",
+        kindContract: "contract",
+        sigOk: "HMAC-SHA256 签名校验通过",
+        sigBad: "HMAC-SHA256 签名校验未通过",
+        determinismOk: "确定性：两次独立执行结果相同，活账本未改变。",
+        determinismBad: "确定性：两次执行结果不同。",
+        run1: "第 1 次",
+        run2: "第 2 次",
+        blocks: "区块数",
+        liveUnchanged: "活账本未改变",
+        liveChanged: "活账本已改变（演示出错）",
+        tamperOk: "篡改检测：改写已写入区块后，verify_chain() 为假。",
+        tamperFail: "篡改检测未生效（演示出错）。",
+        tamperRestored: "链条已恢复，verify_chain() 再次为真。",
+        originalValue: "原值",
+        tamperedValue: "篡改值",
+        eventName: "事件名",
+        eventContract: "合约",
+        allEvents: "全部事件",
+        allContracts: "全部合约",
+        applyFilter: "筛选",
+        showAllEvents: "显示全部",
+        noMatchingEvents: "没有符合条件的事件。",
+        filterCount: "显示",
+        ofTotal: "共",
+        savedOk: "状态已保存到 results/saved_state.json。",
+        loadedOk: "已从 results/saved_state.json 载入状态。",
+        rejectOk: "交易在校验阶段被拒绝。账本状态、nonce 与事件日志均未改变。",
+        rejectFail: "校验失败演示未按预期完成（演示出错）。",
+        rejectKindSignature: "原因：错误签名",
+        rejectKindNonce: "原因：错误 nonce",
+        rejectKindBalance: "原因：余额不足",
+        preparedNote: "已自动准备最小演示情景。"
+      }
+    };
+
+    const ERRORS = {
+      ru: {
+        "already exists": "Учётная запись уже существует",
+        "cannot be negative": "Начальный баланс не может быть отрицательным",
+        "No demo key": "Нет учебного ключа для этой записи",
+        "Invalid signature": "Недействительная подпись",
+        "Invalid nonce": "Неверный nonce",
+        "Insufficient balance": "Недостаточно средств",
+        "Unsupported opcode": "Неподдерживаемый опкод",
+        "Out of gas": "Нехватка газа",
+        "public_id is required": "Требуется имя учётной записи",
+        "Unknown contract template": "Неизвестный шаблон контракта",
+        "payload must be an object": "Поле payload должно быть объектом",
+        "No contract to call": "Нет контракта для вызова",
+        "Unknown account": "Неизвестная учётная запись",
+        "Not found": "Не найдено",
+        "Contract requirement failed": "Условие контракта не выполнено",
+        "Chain is not tampered": "Цепочка не была изменена",
+        "Saved state file not found": "Файл сохранённого состояния не найден",
+        "Unknown rejection kind": "Неизвестный вид отказа"
+      },
+      zh: {
+        "already exists": "账户已存在",
+        "cannot be negative": "初始余额不能为负",
+        "No demo key": "该账户没有教学密钥",
+        "Invalid signature": "签名无效",
+        "Invalid nonce": "nonce 不正确",
+        "Insufficient balance": "余额不足",
+        "Unsupported opcode": "不支持的操作码",
+        "Out of gas": "燃料不足",
+        "public_id is required": "需要账户名称",
+        "Unknown contract template": "未知的合约模板",
+        "payload must be an object": "payload 必须是对象",
+        "No contract to call": "没有可调用的合约",
+        "Unknown account": "未知账户",
+        "Not found": "未找到",
+        "Contract requirement failed": "合约条件不满足",
+        "Chain is not tampered": "链条未被篡改",
+        "Saved state file not found": "未找到已保存的状态文件",
+        "Unknown rejection kind": "未知的校验失败类型"
+      }
+    };
+
+    const $ = (id) => document.getElementById(id);
+    let state = { accounts: [], contracts: [], events: [] };
+    let allEvents = [];
+    let lang = "ru";
+    let eventFilter = { name: "", contract: "" };
+
+    function t(key) {
+      return (I18N[lang] && I18N[lang][key]) || I18N.ru[key] || key;
+    }
+
+    function translateError(message) {
+      if (!message) return "";
+      const table = ERRORS[lang] || ERRORS.ru;
+      for (const [needle, text] of Object.entries(table)) {
+        if (String(message).includes(needle)) return text;
+      }
+      return message;
+    }
+
+    function readLang() {
+      const params = new URLSearchParams(location.search);
+      const fromQuery = params.get("lang");
+      if (fromQuery === "zh" || fromQuery === "ru") return fromQuery;
+      try {
+        const saved = localStorage.getItem("scp_lang");
+        if (saved === "zh" || saved === "ru") return saved;
+      } catch (e) {}
+      return "ru";
+    }
+
+    function setLang(next) {
+      lang = next === "zh" ? "zh" : "ru";
+      try { localStorage.setItem("scp_lang", lang); } catch (e) {}
+      document.documentElement.lang = lang === "zh" ? "zh" : "ru";
+      $("btnZh").classList.toggle("on", lang === "zh");
+      $("btnRu").classList.toggle("on", lang === "ru");
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (el.tagName === "OPTION" || el.tagName === "TITLE") {
+          el.textContent = t(key);
+        } else if (el.children.length && [...el.children].every((c) => c.tagName === "INPUT" || c.tagName === "SELECT")) {
+          const label = el.querySelector("span") || el.childNodes[0];
+          if (label && label.nodeType === Node.ELEMENT_NODE) label.textContent = t(key);
+          else el.childNodes[0].textContent = t(key) + " ";
+        } else {
+          el.textContent = t(key);
+        }
+      });
+      document.title = t("title");
+      render(state, state);
+    }
+
+    async function api(path, body) {
+      const options = body === undefined
+        ? { method: "GET" }
+        : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+      const response = await fetch(path, options);
+      const data = await response.json();
+      if (!response.ok) throw new Error(translateError(data.error || response.statusText));
+      return data;
+    }
+
+    function short(value) {
+      if (!value) return "—";
+      const text = String(value);
+      return text.length > 16 ? text.slice(0, 8) + "…" + text.slice(-6) : text;
+    }
+
+    function signatureLine(receipt) {
+      if (!receipt || receipt.signature_valid === undefined) return "";
+      const ok = receipt.signature_valid;
+      const preview = receipt.signature_preview ? " · " + receipt.signature_preview : "";
+      return ` · <span class="pill ${ok ? "ok" : "bad"}">${ok ? t("sigOk") : t("sigBad")}${preview}</span>`;
+    }
+
+    function summarizeRun(run) {
+      if (!run) return "—";
+      return `${run.status}, gas ${run.gas_used}, ${t("counter")} ${run.counter}, ${t("nonce")} ${run.alice_nonce}, ${t("aliceBalance")} ${run.alice_balance}, ${t("eventCount")} ${run.events}, ${t("blocks")} ${run.blocks}`;
+    }
+
+    function markLine(mark) {
+      if (!mark) return "—";
+      return `${t("eventCount")} ${mark.events}, ${t("blocks")} ${mark.blocks}, ${t("colNonce")}/${t("colBalance")}: ` +
+        (state.accounts || []).map((a) => {
+          const nonce = (mark.nonces || {})[a.address];
+          const bal = (mark.balances || {})[a.address];
+          return `${a.label || short(a.address)} ${bal}/${nonce}`;
+        }).join(", ");
+    }
+
+    function paintEvents(items, total) {
+      const list = items || [];
+      const filtered = Boolean(eventFilter.name || eventFilter.contract);
+      if (!list.length) {
+        $("events").innerHTML = `<p class='hint'>${filtered ? t("noMatchingEvents") : t("noEvents")}</p>`;
+        return;
+      }
+      const count = filtered ? ` <span class="hint">${t("filterCount")} ${list.length} ${t("ofTotal")} ${total}</span>` : "";
+      $("events").innerHTML = `${count}<table><thead><tr><th>${t("colName")}</th><th>${t("colValue")}</th><th>${t("colContract")}</th></tr></thead><tbody>${
+        list.map((e) => `<tr><td>${e.name}</td><td>${e.value}</td><td class="mono">${short(e.contract)}</td></tr>`).join("")
+      }</tbody></table>`;
+    }
+
+    function fillEventFilters() {
+      const nameSel = $("eventName");
+      const contractSel = $("eventContract");
+      if (!nameSel || !contractSel) return;
+      const names = [...new Set(allEvents.map((e) => e.name).filter(Boolean))].sort();
+      const currentName = eventFilter.name;
+      const currentContract = eventFilter.contract;
+      nameSel.innerHTML = `<option value="">${t("allEvents")}</option>` + names.map((n) => `<option value="${n}">${n}</option>`).join("");
+      const contracts = (state.accounts || []).filter((a) => a.kind === "contract");
+      contractSel.innerHTML = `<option value="">${t("allContracts")}</option>` + contracts.map((a) => {
+        const name = a.label || t("contractLabel");
+        return `<option value="${a.address}">${name} (${short(a.address)})</option>`;
+      }).join("");
+      if ([...nameSel.options].some((o) => o.value === currentName)) nameSel.value = currentName;
+      if ([...contractSel.options].some((o) => o.value === currentContract)) contractSel.value = currentContract;
+    }
+
+    async function refreshEvents() {
+      try {
+        const params = new URLSearchParams();
+        if (eventFilter.name) params.set("name", eventFilter.name);
+        if (eventFilter.contract) params.set("contract", eventFilter.contract);
+        const data = await api("/api/events?" + params.toString());
+        paintEvents(data.events, data.total);
+      } catch (error) {
+        $("events").innerHTML = `<p class='hint'>${error.message}</p>`;
+      }
+    }
+
+    function fillSelects() {
+      const users = state.accounts.filter((a) => a.kind === "user");
+      const contracts = state.accounts.filter((a) => a.kind === "contract");
+      const options = (items) => items.map((a) => {
+        const name = a.label || a.kind;
+        return `<option value="${a.address}">${name} (${short(a.address)})</option>`;
+      }).join("");
+      ["deploySender", "callSender", "recipient"].forEach((id) => {
+        const current = $(id).value;
+        $(id).innerHTML = options(users);
+        if ([...$(id).options].some((o) => o.value === current)) $(id).value = current;
+      });
+      $("callTo").innerHTML = options(contracts);
+    }
+
+    function render(data, extra) {
+      state = data;
+      fillSelects();
+      $("btnRestore").hidden = !data.chain_tampered;
+      const rows = data.accounts.map((a) => `<tr>
+        <td>${a.label || "—"}</td>
+        <td>${a.kind === "contract" ? t("kindContract") : t("user")}</td>
+        <td>${a.balance}</td>
+        <td>${a.nonce}</td>
+        <td class="mono">${a.address}</td>
+      </tr>`).join("");
+      $("accounts").innerHTML = `<table><thead><tr><th>${t("colName")}</th><th>${t("colType")}</th><th>${t("colBalance")}</th><th>${t("colNonce")}</th><th>${t("colAddress")}</th></tr></thead><tbody>${rows || "<tr><td colspan=5>—</td></tr>"}</tbody></table>`;
+
+      $("contracts").innerHTML = (data.contracts || []).map((c) => {
+        const label = (data.accounts.find((a) => a.address === c.address) || {}).label || t("contractLabel");
+        const storage = Object.keys(c.storage || {}).length
+          ? Object.entries(c.storage).map(([k, v]) => `${k} = ${v}`).join(", ")
+          : t("emptyStorage");
+        return `<div class="block"><div><b>${label}</b></div><div class="mono">${c.address}</div><div>${t("storage")}: ${storage}</div></div>`;
+      }).join("") || `<p class='hint'>${t("noContracts")}</p>`;
+
+      if (!(extra && extra.filtered_only)) {
+        allEvents = data.events || [];
+      }
+      fillEventFilters();
+      const shown = (extra && extra.filtered_only) ? (extra.events || []) : (
+        (eventFilter.name || eventFilter.contract) ? null : allEvents
+      );
+      if (shown !== null) {
+        paintEvents(shown, allEvents.length);
+      } else {
+        refreshEvents();
+      }
+
+
+      $("chainStatus").innerHTML = data.chain_valid
+        ? `<span class='pill ok'>${t("chainOk")}</span> — ${t("chainHintOk")}`
+        : `<span class='pill bad'>${t("chainBad")}</span>`;
+      $("chain").innerHTML = (data.chain || []).map((block) => `<div class="block">
+        <div><b>${t("block")} ${block.index}</b> · ${t("receipts")}: ${(block.receipts || []).length}</div>
+        <div class="mono">hash ${block.hash}</div>
+        <div class="mono">prev ${block.previous_hash}</div>
+      </div>`).join("");
+
+      const det = (extra && extra.determinism_demo) || data.determinism_demo;
+      const tamper = (extra && extra.tamper_demo) || data.tamper_demo;
+      const demo = (extra && extra.before && extra) || data.rollback_demo;
+      const receipt = (demo && demo.receipt) || (extra && extra.receipt) || data.last_receipt;
+      if (tamper) {
+        const ok = tamper.restored ? tamper.after_restore_valid : tamper.detected;
+        const title = tamper.restored ? t("tamperRestored") : (tamper.detected ? t("tamperOk") : t("tamperFail"));
+        $("receipt").innerHTML = `<div class="banner ${ok ? "success" : "error"}">${title}</div>
+        <div class="compare">
+          <div>${t("block")} ${tamper.block_index}, ${tamper.field}: ${t("originalValue")} ${tamper.original}</div>
+          <div>${t("tamperedValue")} ${tamper.tampered} · verify_chain() = ${tamper.restored ? tamper.after_restore_valid : tamper.after_valid}</div>
+        </div>`;
+      } else if (det) {
+        $("receipt").innerHTML = `<div class="banner ${det.identical && det.live_unchanged ? "success" : "error"}">
+          ${det.identical ? t("determinismOk") : t("determinismBad")}
+          · ${det.live_unchanged ? t("liveUnchanged") : t("liveChanged")}
+        </div>
+        <div class="compare">
+          <div>${t("run1")}: ${summarizeRun(det.run_1)}${signatureLine(det.run_1)}</div>
+          <div>${t("run2")}: ${summarizeRun(det.run_2)}${signatureLine(det.run_2)}</div>
+        </div>`;
+      } else if (demo && demo.before) {
+        $("receipt").innerHTML = `<div class="banner ${demo.unchanged ? "success" : "error"}">
+          ${demo.unchanged ? t("rollbackOk") : t("rollbackBad")}
+          · ${receipt && receipt.error ? translateError(receipt.error) : ""}
+          ${signatureLine(receipt)}
+        </div>
+        <div class="compare">
+          <div>${t("before")}: ${t("aliceBalance")} ${demo.before.alice_balance}, ${t("nonce")} ${demo.before.alice_nonce}, ${t("counter")} ${demo.before.counter}, ${t("eventCount")} ${demo.before.events}</div>
+          <div>${t("after")}: ${t("aliceBalance")} ${demo.after.alice_balance}, ${t("nonce")} ${demo.after.alice_nonce}, ${t("counter")} ${demo.after.counter}, ${t("eventCount")} ${demo.after.events}</div>
+        </div>`;
+      } else if ((extra && extra.rejection_demo) || data.rejection_demo) {
+        const reject = (extra && extra.rejection_demo) || data.rejection_demo;
+        const kindKey = reject.kind === "signature" ? "rejectKindSignature"
+          : reject.kind === "nonce" ? "rejectKindNonce" : "rejectKindBalance";
+        const ok = reject.rejected && reject.unchanged;
+        $("receipt").innerHTML = `<div class="banner ${ok ? "success" : "error"}">
+          ${ok ? t("rejectOk") : t("rejectFail")}
+          · ${t(kindKey)}
+          ${reject.error ? " · " + translateError(reject.error) : ""}
+          ${reject.prepared ? " · " + t("preparedNote") : ""}
+          ${signatureLine({ signature_valid: reject.signature_valid })}
+        </div>
+        <div class="compare">
+          <div>${t("before")}: ${markLine(reject.before)}</div>
+          <div>${t("after")}: ${markLine(reject.after)}</div>
+        </div>`;
+      } else if ((extra && extra.persist_demo) || data.persist_demo) {
+        const persist = (extra && extra.persist_demo) || data.persist_demo;
+        $("receipt").innerHTML = `<div class="banner success">${persist.action === "loaded" ? t("loadedOk") : t("savedOk")}</div>`;
+      } else if (receipt) {
+        $("receipt").innerHTML = `<div class="banner ${receipt.status === "success" ? "success" : "error"}">
+          ${t("lastTx")}: <b>${receipt.status}</b>
+          · gas ${receipt.gas_used}
+          ${receipt.error ? " · " + translateError(receipt.error) : ""}
+          ${receipt.contract_address ? " · " + short(receipt.contract_address) : ""}
+          ${signatureLine(receipt)}
+        </div>`;
+      } else {
+        $("receipt").innerHTML = "";
+      }
+      toggleArgs();
+    }
+
+    function payloadForCall() {
+      const to = $("callTo").value;
+      const account = state.accounts.find((a) => a.address === to);
+      const label = account && account.label;
+      if (label === "transfer") {
+        return { recipient: $("recipient").value, amount: Number($("amount").value) };
+      }
+      return { delta: Number($("delta").value) };
+    }
+
+    function toggleArgs() {
+      const to = $("callTo").value;
+      const account = state.accounts.find((a) => a.address === to);
+      const isTransfer = account && account.label === "transfer";
+      $("transferArgs").hidden = !isTransfer;
+      $("counterArgs").hidden = isTransfer;
+    }
+
+    async function run(action) {
+      try {
+        const data = await action();
+        render(data, data);
+      } catch (error) {
+        $("receipt").innerHTML = `<div class="banner error">${error.message}</div>`;
+        try { render(await api("/api/state")); } catch (_) {}
+      }
+    }
+
+    $("btnCreate").onclick = () => run(() => api("/api/accounts", {
+      public_id: $("newId").value, balance: Number($("newBal").value)
+    }));
+    $("btnReset").onclick = () => run(() => api("/api/reset", {}));
+    $("btnCombined").onclick = () => run(() => api("/api/demo/combined", {}));
+    $("btnDeploy").onclick = () => run(() => api("/api/deploy", {
+      sender: $("deploySender").value,
+      contract: $("deployType").value,
+      value: Number($("deployValue").value),
+      gas_limit: Number($("deployGas").value),
+    }));
+    $("btnCall").onclick = () => run(() => api("/api/call", {
+      sender: $("callSender").value,
+      to: $("callTo").value,
+      payload: payloadForCall(),
+      value: Number($("callValue").value),
+      gas_limit: Number($("callGas").value),
+    }));
+    $("btnRollback").onclick = () => run(() => api("/api/demo/rollback", {}));
+    $("btnDeterminism").onclick = () => run(() => api("/api/demo/determinism", {}));
+    $("btnTamper").onclick = () => run(() => api("/api/demo/tamper", {}));
+    $("btnRestore").onclick = () => run(() => api("/api/demo/restore-chain", {}));
+    $("btnSave").onclick = () => run(() => api("/api/save", {}));
+    $("btnLoad").onclick = () => run(() => api("/api/load", {}));
+    $("btnRejectSig").onclick = () => run(() => api("/api/demo/reject", { kind: "signature" }));
+    $("btnRejectNonce").onclick = () => run(() => api("/api/demo/reject", { kind: "nonce" }));
+    $("btnRejectBalance").onclick = () => run(() => api("/api/demo/reject", { kind: "balance" }));
+    $("btnFilterEvents").onclick = () => {
+      eventFilter = { name: $("eventName").value, contract: $("eventContract").value };
+      refreshEvents();
+    };
+    $("btnClearEvents").onclick = () => {
+      eventFilter = { name: "", contract: "" };
+      $("eventName").value = "";
+      $("eventContract").value = "";
+      paintEvents(allEvents, allEvents.length);
+    };
+    $("callTo").addEventListener("change", toggleArgs);
+    $("btnZh").onclick = () => setLang("zh");
+    $("btnRu").onclick = () => setLang("ru");
+
+    (async () => {
+      setLang(readLang());
+      render(await api("/api/state"));
+      const opcodes = await api("/api/opcodes");
+      $("opcodes").innerHTML = `<table><thead><tr><th>${t("opcode")}</th><th>${t("gas")}</th></tr></thead><tbody>${
+        Object.entries(opcodes).map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("")
+      }</tbody></table>`;
+    })().catch((error) => {
+      $("receipt").innerHTML = `<div class="banner error">${error.message}</div>`;
+    });
+  </script>
+</body>
+</html>
